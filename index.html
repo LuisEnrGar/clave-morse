@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Morse Lab: aprende clave Morse</title>
+<meta name="claude:search" content="Morse Lab es una práctica en forma de juego para aprender clave Morse. Se envían letras y palabras con un telégrafo táctil, se descifran señales de luz y sonido, se consulta una tabla de símbolos y se hacen pruebas de 10 preguntas que miden tu nivel. Tiene una lámpara de señales, colores vivos, confeti y retroalimentación inmediata. También se conoce como entrenador de Morse.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eaf0ff;--ink:#14213d;--card:#fff;--mut:#5b6785;--line:#d5dcf5;--lamp:#ffb800;--pink:#ff3d71;--mint:#10a37f;--blue:#3d5afe;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1130;--ink:#eef1ff;--card:#151d47;--mut:#9eaad8;--line:#27316b;--blue:#7b8cff;--mint:#19c895}}
+:root[data-theme="dark"]{--bg:#0b1130;--ink:#eef1ff;--card:#151d47;--mut:#9eaad8;--line:#27316b;--blue:#7b8cff;--mint:#19c895}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;padding:14px;max-width:900px;margin:auto;line-height:1.45}
+h1{font-size:clamp(30px,7vw,48px);margin:4px 0;font-weight:800;letter-spacing:-1px}
+h2{margin:0 0 6px;font-size:22px}
+.mut{color:var(--mut);margin:4px 0 10px}
+.top{display:flex;justify-content:space-between;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.xp{min-width:220px;position:relative}.xp b{display:block;font-size:15px}
+.bar{height:14px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lamp),var(--pink));transition:width .5s}
+.fl{position:absolute;right:0;top:-6px;font-weight:800;color:var(--mint);animation:up 1.1s forwards}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.stage{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.lamp{width:112px;height:112px;flex:none;border-radius:50%;position:relative;background:radial-gradient(circle at 35% 30%,#8a93b8,#3a4272);transition:all .08s}
+.lamp.on{background:radial-gradient(circle at 35% 30%,#fff7cc,var(--lamp) 55%,#ff8a00);box-shadow:0 0 0 8px rgba(255,184,0,.25),0 0 70px 24px rgba(255,184,0,.55);transform:scale(1.06)}
+.lamp.on::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid var(--lamp);animation:ring .5s ease-out}
+.side{flex:1;min-width:230px}
+#trail{min-height:30px;display:flex;flex-wrap:wrap;align-items:center}
+#trail u{width:14px}
+.dt,.ds{display:inline-block;height:14px;border-radius:8px;margin:3px 4px;animation:pop .35s both;animation-delay:calc(var(--i)*.1s)}
+.dt{width:14px;background:var(--blue)}.ds{width:42px;background:var(--pink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;background:var(--blue);color:#fff;cursor:pointer;transition:transform .1s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.94)}.btn.s{background:var(--line);color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.tab{font:inherit;font-weight:800;padding:12px 4px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:all .15s}
+.tab[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff;transform:translateY(-3px)}
+.detail{display:flex;gap:16px;align-items:center;margin:10px 0 16px;flex-wrap:wrap}
+.bigch{width:96px;height:96px;border-radius:24px;background:var(--lamp);color:#14213d;font-size:60px;font-weight:800;display:grid;place-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}
+.ch{aspect-ratio:1;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 20px inherit;font-family:inherit;cursor:pointer;transition:transform .12s}
+.ch:hover{transform:translateY(-3px) rotate(-4deg)}
+.m1,.m2{border-color:var(--lamp);background:rgba(255,184,0,.2)}.m3{border-color:var(--mint);background:var(--mint);color:#fff}
+.keyarea{display:grid;justify-items:center;gap:10px;margin:14px 0}
+#key,#key2{width:min(62vw,210px);aspect-ratio:1;border-radius:50%;border:0;background:linear-gradient(145deg,var(--pink),#c2185b);color:#fff;font:800 22px inherit;font-family:inherit;box-shadow:0 10px 0 #8e1244,0 18px 30px rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+#key.dn,#key2.dn{transform:translateY(8px);box-shadow:0 2px 0 #8e1244,0 6px 12px rgba(0,0,0,.25)}
+.hold{width:min(90%,420px);height:14px;border-radius:9px;background:var(--line);position:relative;overflow:hidden}
+.hold i{display:block;height:100%;width:0;background:var(--blue)}.hold i.hi{background:var(--pink)}
+.hold::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:var(--ink);opacity:.5}
+#fl2{font-size:26px;font-weight:800;min-height:36px}
+#msg{font-size:30px;font-weight:800;letter-spacing:4px;text-align:center;min-height:44px;word-break:break-all}
+#cur{min-height:26px;text-align:center}
+.chip{display:inline-grid;place-items:center;width:44px;height:52px;margin:3px;border-radius:12px;background:var(--line);font-weight:800;font-size:24px}
+.chip.ok{background:var(--mint);color:#fff;animation:pop .3s}
+.hc{display:inline-flex;align-items:center;margin:4px 10px 4px 0;gap:4px}
+.fb{padding:12px;border-radius:12px;margin-top:10px;font-weight:600}.fb.g{background:rgba(16,163,127,.2)}.fb.x{background:rgba(255,61,113,.16)}
+input[type=text],textarea{width:100%;font:700 20px inherit;font-family:inherit;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-transform:uppercase}
+textarea{text-transform:none;min-height:70px}
+.out{font:800 24px inherit;font-family:inherit;word-break:break-word;margin:8px 0;min-height:34px}
+.l1,.l0{display:inline-grid;place-items:center;width:40px;height:46px;margin:2px;border-radius:10px;color:#fff;font-weight:800;font-size:22px;animation:pop .3s both}
+.l1{background:var(--mint)}.l0{background:var(--pink)}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.opt{font:800 28px inherit;font-family:inherit;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.opt.good{background:var(--mint);color:#fff;border-color:var(--mint)}.opt.bad{background:var(--pink);color:#fff;border-color:var(--pink);animation:shake .4s}
+.qb{min-height:40px;text-align:center}.qv{text-align:center;padding:12px;font-size:40px;font-weight:800}
+.shake{animation:shake .4s}.pp{animation:pop .3s}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:8px}
+.cf{position:fixed;top:35vh;width:8px;height:14px;z-index:20;animation:fall 1.8s ease-in forwards;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,160px);padding:12px 18px;border-radius:14px;font-weight:700;color:#fff;transition:transform .25s;max-width:92vw;text-align:center;z-index:30}
+#toast.show{transform:translate(-50%,0)}#toast.ok{background:var(--mint)}#toast.bad{background:var(--pink)}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes ring{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.7)}}
+@keyframes up{to{transform:translateY(-30px);opacity:0}}
+@keyframes fall{to{transform:translate(var(--x),62vh) rotate(var(--r));opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head><body>
+<div class="top"><div><h1>Morse Lab</h1><div class="mut">Aprende a enviar y a descifrar clave Morse, jugando.</div></div>
+<div class="xp" id="xpw"><b><span id="lv"></span> <small id="xpt" class="mut"></small></b><div class="bar"><i id="xpb"></i></div></div></div>
+
+<div class="card stage"><div class="lamp" id="lamp" aria-hidden="true"></div>
+<div class="side"><div id="trail" aria-live="off"></div>
+<div class="row"><label>Velocidad <b id="wv"></b> <input type="range" id="wpm" min="5" max="20"></label>
+<button class="btn s" id="snd">Sonido: sí</button><button class="btn s" id="stp">Detener</button></div></div></div>
+
+<nav class="tabs" role="tablist"><button class="tab" data-t="learn" role="tab">Aprender</button><button class="tab" data-t="send" role="tab">Enviar</button><button class="tab" data-t="read" role="tab">Descifrar</button><button class="tab" data-t="quiz" role="tab">Prueba</button></nav>
+
+<section class="p card" id="p-learn"><h2>Toca un símbolo y míralo brillar</h2>
+<p class="mut">Cada toque muestra y reproduce su código. Se pone verde cuando lo aciertas 3 veces en retos y pruebas.</p>
+<div class="fb g"><b>Cómo se hace cada señal</b><div class="how"><div><span class="dt" style="margin:0"></span> <b>Punto ·</b> toque corto, dura 1 tiempo.<br><button class="btn s" id="hp" style="margin-top:6px">Oír punto</button></div><div><span class="ds" style="margin:0"></span> <b>Raya −</b> mantén el botón 3 tiempos, el triple que un punto.<br><button class="btn s" id="hr" style="margin-top:6px">Oír raya</button></div></div><p class="mut" style="margin:8px 0 0">Pausas: 1 tiempo entre señales de una letra, 3 entre letras y 7 entre palabras. En el botón de práctica, la barra se pone rosa al pasar la línea: ahí empieza la raya.</p></div>
+<div class="detail"><div class="bigch" id="big">?</div><div><div id="bigc"></div><p id="bigt" class="mut">Toca una letra o un número</p>
+<div class="row"><button class="btn" id="bplay">Repetir</button><button class="btn s" id="btry">Probar enviarlo</button></div></div></div>
+<div class="card" style="margin:0 0 14px;text-align:center"><b id="ptx">Práctica con sonido: pulsa el botón y escucha cada señal</b><div class="keyarea"><button id="key2">Pulsa aquí</button><div class="hold"><i></i></div><div id="fl3" style="font-size:26px;font-weight:800;min-height:36px"></div><div id="cur2" style="min-height:26px"></div></div></div>
+<div class="grid" id="grid"></div><p id="mast" class="mut"></p></section>
+
+<section class="p card" id="p-send" hidden><h2>Envía tu mensaje con el telégrafo</h2>
+<p class="mut">Toque corto = punto. Mantén hasta pasar la línea = raya. Funciona con la barra espaciadora. Al hacer una pausa, la letra se forma sola.</p>
+<label><input type="checkbox" id="free"> Mensaje libre (sin reto)</label>
+<div id="tgbox"><div id="chips" class="row"></div><div class="row"><button class="btn s" id="hbtn">Ver pista</button><button class="btn s" id="nbtn">Otro reto</button></div><div id="hint"></div></div>
+<div class="keyarea"><button id="key">Pulsa aquí</button><div class="hold"><i></i></div><div id="fl2"></div><div id="cur"></div></div>
+<div id="msg"></div>
+<div class="row" style="justify-content:center"><button class="btn s" id="bsp">Espacio</button><button class="btn s" id="bdel">Borrar letra</button><button class="btn s" id="bclr">Limpiar</button><button class="btn" id="bpm">Reproducir mi mensaje</button></div></section>
+
+<section class="p card" id="p-read" hidden><h2>Recibe y descifra</h2>
+<p class="mut">Pulsa Recibir, mira la luz, escucha y escribe la palabra.</p>
+<div class="row"><button class="btn" id="brx">Recibir mensaje</button><button class="btn s" id="bsl">Repetir lento</button><button class="btn s" id="bans">Ver respuesta</button></div>
+<div class="row"><input type="text" id="rin" placeholder="Escribe lo que recibiste" autocomplete="off"><button class="btn" id="bchk">Comprobar</button></div><div id="rfb"></div>
+<hr style="border:0;border-top:2px solid var(--line);margin:18px 0"><h2>Traductor</h2>
+<p class="mut">Escribe un texto para verlo en Morse, o pega Morse (puntos, rayas y / entre palabras) para leerlo.</p>
+<textarea id="tr" placeholder="HOLA   o   .... --- .-.. .-"></textarea><div class="out" id="to"></div><button class="btn" id="tp">Reproducir</button></section>
+
+<section class="p card" id="p-quiz" hidden><div id="qa"></div></section>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const M={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.'};
+const R={};for(const k in M)R[M[k]]=k;
+let S={xp:0,ok:{},bad:{},best:{},wpm:8,sound:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem('morselab')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('morselab',JSON.stringify(S))}catch(e){}};
+const fmt=c=>c.replace(/\./g,'·').replace(/-/g,'−');
+const vis=c=>[...c].map((s,i)=>`<b class="${s=='.'?'dt':'ds'}" style="--i:${i}"></b>`).join('');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const anim=(s,c)=>{const e=typeof s=='string'?$(s):s;e.classList.remove(c);void e.offsetWidth;e.classList.add(c)};
+const LV=['Aprendiz','Explorador','Operador','Telegrafista','Maestro','Leyenda'];
+const lvl=()=>1+Math.floor(S.xp/100),U=()=>1200/S.wpm;
+let tab='learn',tt;
+function say(m,t='ok'){const e=$('#toast');e.textContent=m;e.className='show '+t;clearTimeout(tt);tt=setTimeout(()=>e.className='',2800)}
+function hud(){const l=lvl();$('#lv').textContent=`Nivel ${l}: ${LV[Math.min(l-1,5)]}`;$('#xpb').style.width=(S.xp%100)+'%';$('#xpt').textContent=`${S.xp%100}/100 XP`}
+function addXP(n){const a=lvl();S.xp+=n;save();hud();const s=document.createElement('span');s.className='fl';s.textContent='+'+n+' XP';$('#xpw').append(s);setTimeout(()=>s.remove(),1200);if(lvl()>a){say(`¡Subiste al nivel ${lvl()}! Ahora eres ${LV[Math.min(lvl()-1,5)]}`);burst()}}
+function burst(){const c=['#ffb800','#ff3d71','#10a37f','#3d5afe','#a855f7'];for(let i=0;i<40;i++){const p=document.createElement('i');p.className='cf';p.style.cssText=`left:${50+(Math.random()-.5)*30}vw;--x:${(Math.random()-.5)*80}vw;--r:${Math.random()*720}deg;background:${rnd(c)};animation-delay:${Math.random()*.2}s`;document.body.append(p);setTimeout(()=>p.remove(),2300)}}
+function mark(c,g){const k=g?'ok':'bad';S[k][c]=(S[k][c]||0)+1;save();grid()}
+/* audio y lámpara */
+let ac,osc,gn,token=0;
+function ensure(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state=='suspended')ac.resume()}
+function tone(on){if(!S.sound||!ac)return;if(on){if(osc)return;osc=ac.createOscillator();gn=ac.createGain();osc.frequency.value=620;gn.gain.value=0;osc.connect(gn);gn.connect(ac.destination);osc.start();gn.gain.setTargetAtTime(.25,ac.currentTime,.005)}else if(osc){gn.gain.setTargetAtTime(0,ac.currentTime,.005);const o=osc;osc=null;setTimeout(()=>o.stop(),80)}}
+function lamp(on){$('#lamp').classList.toggle('on',on);tone(on)}
+function addSym(s){const t=$('#trail');t.insertAdjacentHTML('beforeend',s==' '?'<u></u>':vis(s));while(t.children.length>30)t.firstChild.remove()}
+function stop(){token++;lamp(false)}
+async function play(text,o={}){const my=++token;if(!o.silent)ensure();$('#trail').innerHTML='';const u=U()*(o.slow?2:1);
+for(const w of text.toUpperCase().split(' ')){for(const ch of w){const c=M[ch];if(!c)continue;
+for(const s of c){if(my!==token)return false;lamp(true);if(!o.hide)addSym(s);await sleep(s=='.'?u:3*u);if(my!==token)return false;lamp(false);await sleep(u)}
+if(!o.hide)addSym(' ');await sleep(2*u)}await sleep(4*u)}return my===token}
+/* pestañas */
+function go(t){stop();tab=t;$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==t));$$('.p').forEach(p=>p.hidden=p.id!='p-'+t);if(t=='send'&&!tg)newT();if(t=='quiz'&&!Q)menu()}
+$$('.tab').forEach(b=>b.onclick=()=>go(b.dataset.t));
+$('#wpm').value=S.wpm;$('#wv').textContent=S.wpm+' ppm';
+$('#wpm').oninput=e=>{S.wpm=+e.target.value;$('#wv').textContent=S.wpm+' ppm';save()};
+$('#snd').onclick=()=>{S.sound=!S.sound;$('#snd').textContent='Sonido: '+(S.sound?'sí':'no');save();if(!S.sound)tone(false)};$('#snd').textContent='Sonido: '+(S.sound?'sí':'no');
+$('#stp').onclick=stop;
+/* aprender */
+let sel='';
+function grid(){$('#grid').innerHTML=Object.keys(M).map(c=>`<button class="ch m${Math.min(S.ok[c]||0,3)}" data-c="${c}">${c}</button>`).join('');$('#mast').textContent=`Dominadas: ${Object.keys(M).filter(c=>(S.ok[c]||0)>=3).length} de 36`}
+function show(c){sel=c;$('#big').textContent=c;anim('#big','pp');$('#bigc').innerHTML=vis(M[c]);$('#ptx').textContent=`Ahora tú: repite ${c} (${fmt(M[c])}) con el botón`;$('#bigt').textContent=`${c} se escribe ${fmt(M[c])}  (${M[c].length} ${M[c].length>1?'señales':'señal'})`;play(c)}
+$('#grid').onclick=e=>{const b=e.target.closest('.ch');if(b)show(b.dataset.c)};
+$('#bplay').onclick=()=>sel?play(sel):say('Primero elige un símbolo','bad');
+$('#btry').onclick=()=>{if(!sel)return say('Primero elige un símbolo','bad');$('#free').checked=false;tg=sel;msg='';go('send');rn()};
+/* enviar */
+let tg='',msg='',buf='',down=0,tmr,raf,hintOn=false;
+const free=()=>$('#free').checked;
+function newT(){const L=lvl();tg=rnd(L<2?'ETANIMSO'.split(''):L<4?['SOS','SOL','MAR','LUZ','PAZ','OSO','AMOR']:['RADIO','CODIGO','MENSAJE','TELEGRAFO','VICTORIA']);msg='';hintOn=false;rn()}
+function rn(){$('#tgbox').hidden=free();$('#chips').innerHTML=[...tg].map((c,i)=>`<span class="chip ${!free()&&i<msg.length?'ok':''}">${c}</span>`).join('');
+$('#hint').innerHTML=hintOn&&!free()?[...tg].map(c=>`<span class="hc"><b>${c}</b>${vis(M[c])}</span>`).join(''):'';$('#msg').textContent=free()?(msg||'Tu mensaje aparecerá aquí'):msg}
+function showBuf(){$('#cur').innerHTML=buf?vis(buf):''}
+function kd(){if(down)return;stop();ensure();clearTimeout(tmr);down=performance.now();lamp(true);$('#key').classList.add('dn');loop()}
+function loop(){if(!down)return;const d=performance.now()-down,hi=d>=2*U();$('.hold i').style.width=Math.min(d/(4*U()),1)*100+'%';$('.hold i').className=hi?'hi':'';$('#fl2').textContent=hi?'− raya':'· punto';raf=requestAnimationFrame(loop)}
+function ku(){if(!down)return;const d=performance.now()-down;down=0;lamp(false);cancelAnimationFrame(raf);$('#key').classList.remove('dn');$('.hold i').style.width='0';
+const s=d<2*U()?'.':'-';buf+=s;addSym(s);showBuf();$('#fl2').textContent=s=='.'?'· punto':'− raya';anim('#fl2','pp');tmr=setTimeout(commit,U()*5)}
+function commit(){if(!buf)return;const raw=buf,ch=R[raw];buf='';showBuf();addSym(' ');
+if(!ch){say(`${fmt(raw)} no es ninguna letra. Intenta de nuevo`,'bad');anim('#key','shake');return}
+if(!free()){const need=tg[msg.length];if(ch!=need){mark(need,false);say(`Enviaste ${ch}, pero toca ${need} (${fmt(M[need])})`,'bad');anim('#chips','shake');return}mark(ch,true)}
+msg+=ch;say(`${ch} = ${fmt(raw)}`);rn();anim('#msg','pp');
+if(!free()&&msg==tg){addXP(10+tg.length*3);burst();say(`¡Mensaje enviado: ${tg}!`);setTimeout(()=>{if(msg==tg&&!free())newT()},2000)}}
+const key=$('#key');key.addEventListener('pointerdown',e=>{e.preventDefault();kd()});['pointerup','pointercancel','pointerleave'].forEach(v=>key.addEventListener(v,ku));
+addEventListener('keydown',e=>{if((tab=='send'||tab=='learn')&&e.code=='Space'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();if(!e.repeat)tab=='send'?kd():lkd()}});
+addEventListener('keyup',e=>{if(e.code=='Space'){if(tab=='send')ku();else if(tab=='learn'){e.preventDefault();lku()}}});
+$('#free').onchange=()=>{msg='';rn()};
+$('#hbtn').onclick=()=>{hintOn=!hintOn;rn()};$('#nbtn').onclick=newT;
+$('#bsp').onclick=()=>{if(msg&&!msg.endsWith(' ')){msg+=' ';rn()}};
+$('#bdel').onclick=()=>{msg=msg.slice(0,-1);rn()};$('#bclr').onclick=()=>{msg='';rn()};
+$('#bpm').onclick=()=>msg.trim()?play(msg):say('Envía al menos una letra primero','bad');
+/* práctica en Aprender */
+let ld=0,lb='',lt,lr;
+function lkd(){if(ld)return;stop();ensure();clearTimeout(lt);ld=performance.now();lamp(true);$('#key2').classList.add('dn');lloop()}
+function lloop(){if(!ld)return;const d=performance.now()-ld,hi=d>=2*U(),i=$('#p-learn .hold i');i.style.width=Math.min(d/(4*U()),1)*100+'%';i.className=hi?'hi':'';$('#fl3').textContent=hi?'− raya':'· punto';lr=requestAnimationFrame(lloop)}
+function lku(){if(!ld)return;const d=performance.now()-ld;ld=0;lamp(false);cancelAnimationFrame(lr);$('#key2').classList.remove('dn');$('#p-learn .hold i').style.width='0';const s=d<2*U()?'.':'-';lb+=s;addSym(s);$('#cur2').innerHTML=vis(lb);$('#fl3').textContent=s=='.'?'· punto':'− raya';anim('#fl3','pp');lt=setTimeout(lcommit,U()*5)}
+function lcommit(){if(!lb)return;const raw=lb,ch=R[raw];lb='';$('#cur2').innerHTML='';addSym(' ');
+if(sel){if(raw==M[sel]){say(`¡Perfecto! ${sel} = ${fmt(raw)}`);mark(sel,true);addXP(2);$('#fl3').textContent='✓ Correcto';anim('#fl3','pp')}else{say(`Enviaste ${fmt(raw)}${ch?' ('+ch+')':''}. ${sel} es ${fmt(M[sel])}`,'bad');$('#fl3').textContent='✗ Intenta otra vez';anim('#key2','shake')}}
+else say(ch?`${ch} = ${fmt(raw)}`:`${fmt(raw)} no es ninguna letra`,ch?'ok':'bad')}
+const k2=$('#key2');k2.addEventListener('pointerdown',e=>{e.preventDefault();lkd()});['pointerup','pointercancel','pointerleave'].forEach(v=>k2.addEventListener(v,lku));
+$('#hp').onclick=()=>play('E');$('#hr').onclick=()=>play('T');
+/* descifrar */
+let ans='';
+const words=()=>{const L=lvl();return L<2?['SOS','SI','NO','MAR','SOL','TE','ME']:L<4?['LUZ','PAZ','CASA','AMOR','HOLA','RADIO','LUNA']:['MENSAJE','CODIGO','TELEGRAFO','VICTORIA','AVENTURA']};
+$('#brx').onclick=()=>{ans=rnd(words());$('#rin').value='';$('#rfb').innerHTML='<div class="fb g">Mira la luz y escucha. Son '+ans.length+' letras.</div>';$('#rin').focus();play(ans)};
+$('#bsl').onclick=()=>ans?play(ans,{slow:true}):say('Primero pulsa Recibir mensaje','bad');
+$('#bans').onclick=()=>{if(!ans)return say('Primero pulsa Recibir mensaje','bad');$('#rfb').innerHTML=`<div class="fb x">Era ${ans}.<br>${[...ans].map(c=>`<span class="hc"><b>${c}</b>${vis(M[c])}</span>`).join('')}</div>`;[...ans].forEach(c=>mark(c,false));ans=''};
+function chk(){if(!ans)return say('Primero pulsa Recibir mensaje','bad');const v=$('#rin').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!v)return say('Escribe lo que recibiste','bad');const ok=v==ans;
+let h=[...ans].map((c,i)=>`<span class="${v[i]==c?'l1':'l0'}">${c}</span>`).join('');
+if(ok){h+='<div class="fb g">¡Descifrado! Excelente oído.</div>';[...ans].forEach(c=>mark(c,true));addXP(8+ans.length*2);burst();ans=''}
+else{const w=[...new Set([...ans].filter((c,i)=>v[i]!=c))];w.forEach(c=>mark(c,false));h+=`<div class="fb x">Casi. Verde = acertada, rosa = revísala. Repasa: ${w.map(c=>c+' '+fmt(M[c])).join(' · ')}. Puedes volver a intentarlo.</div>`;anim('#rin','shake')}
+$('#rfb').innerHTML=h}
+$('#bchk').onclick=chk;$('#rin').onkeydown=e=>{if(e.key=='Enter')chk()};
+let isM=false,rd='';
+$('#tr').oninput=()=>{const v=$('#tr').value;isM=/^[.\-\/·−\s]*$/.test(v)&&/[.\-·−]/.test(v);
+if(isM){rd=v.replace(/·/g,'.').replace(/−/g,'-').trim().split(/\s*\/\s*/).map(w=>w.split(/\s+/).filter(Boolean).map(c=>R[c]||'?').join('')).join(' ');$('#to').textContent=rd}
+else{rd=v.toUpperCase();$('#to').textContent=rd.split(/\s+/).filter(Boolean).map(w=>[...w].map(c=>M[c]?fmt(M[c]):'').filter(Boolean).join(' ')).join('   /   ')}};
+$('#tp').onclick=()=>rd.trim()?play(rd.replace(/\?/g,'')):say('Escribe algo para reproducirlo','bad');
+/* prueba */
+let Q=null;
+const rank=s=>s>=9?'Maestro del telégrafo':s>=7?'Telegrafista':s>=5?'Operador':'Aprendiz';
+function menu(){Q=null;$('#qa').innerHTML=`<h2>Pon a prueba tu nivel</h2><p class="mut">10 preguntas: leer códigos, escuchar señales y enviar letras. Al final recibes tu rango y qué repasar.</p>
+<div class="row"><button class="btn" data-d="f">Fácil: 8 letras</button><button class="btn" data-d="n">Normal: abecedario</button><button class="btn" data-d="x">Experto: letras y números</button></div>
+<p class="mut">Mejores marcas: Fácil ${S.best.f??'-'}/10 · Normal ${S.best.n??'-'}/10 · Experto ${S.best.x??'-'}/10</p>`}
+function nextQ(){if(Q.i>=10)return endQ();const c=rnd(Q.pool),t=rnd(['ver','oir','enviar']);Object.assign(Q,{c,t,b:'',done:false});
+const op=shuf([c,...shuf(Q.pool.filter(x=>x!=c)).slice(0,3)]).map(x=>`<button class="opt" data-c="${x}">${x}</button>`).join('');
+let body=t=='ver'?`<div class="qv">${vis(M[c])}</div><p class="mut" style="text-align:center">¿Qué letra o número es?</p><div class="opts">${op}</div>`
+:t=='oir'?`<div style="text-align:center"><button class="btn" data-act="rep">Reproducir señal</button><p class="mut">Observa la lámpara y escucha. ¿Qué es?</p></div><div class="opts">${op}</div>`
+:`<div class="qv">${c}</div><p class="mut" style="text-align:center">Arma su código</p><div class="qb" id="qb"></div><div class="row" style="justify-content:center"><button class="btn" data-act="p">· punto</button><button class="btn" data-act="r">− raya</button><button class="btn s" data-act="del">Borrar</button><button class="btn" data-act="ok">Comprobar</button></div>`;
+$('#qa').innerHTML=`<div class="row"><b>Pregunta ${Q.i+1} de 10</b><span class="mut">Aciertos: ${Q.sc} · Racha: ${Q.st}</span></div><div class="bar"><i style="width:${Q.i*10}%"></i></div>${body}<div id="qf"></div>`;
+if(t=='oir')setTimeout(()=>{if(Q&&Q.t=='oir'&&!Q.done)play(c,{hide:true})},400)}
+function ans_(ok,pick){if(Q.done)return;Q.done=true;stop();const c=Q.c;
+if(ok){Q.sc++;Q.st++;mark(c,true);if(Q.st%3==0){burst();say(`¡Racha de ${Q.st}!`)}else say('¡Correcto!')}else{Q.st=0;Q.miss.push(c);mark(c,false);say('Casi. Mira la respuesta','bad');play(c)}
+$$('.opt').forEach(b=>{if(b.dataset.c==c)b.classList.add('good');else if(b.dataset.c==pick)b.classList.add('bad')});
+$('#qf').innerHTML=`<div class="fb ${ok?'g':'x'}">${ok?'¡Muy bien!':'La respuesta era'} <b>${c}</b> = ${vis(M[c])} ${fmt(M[c])}</div><div class="row"><button class="btn" data-act="next">${Q.i>=9?'Ver resultado':'Siguiente'}</button></div>`;Q.i++}
+function endQ(){const s=Q.sc,d=Q.d;S.best[d]=Math.max(S.best[d]??0,s);save();const miss=[...new Set(Q.miss)];
+$('#qa').innerHTML=`<h2>Resultado: ${s} de 10</h2><div class="fb ${s>=7?'g':'x'}" style="font-size:20px">Tu rango: <b>${rank(s)}</b></div>
+<p>${s>=9?'Dominas este nivel. Prueba una dificultad mayor.':s>=7?'Muy buen nivel. Un repaso más y subes de rango.':s>=5?'Vas bien. Practica en Enviar y Descifrar.':'Empieza en Aprender y repite en Fácil. ¡Cada intento cuenta!'}</p>
+${miss.length?`<p><b>Repasa:</b> ${miss.map(c=>`${c} ${fmt(M[c])}`).join(' · ')}</p>`:'<p><b>¡Sin errores!</b></p>'}
+<div class="row"><button class="btn" data-d="${d}">Repetir</button><button class="btn s" data-act="menu">Cambiar dificultad</button></div>`;
+addXP(s*4+(s==10?20:0));if(s>=7)burst()}
+$('#qa').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
+if(b.dataset.d){const d=b.dataset.d;Q={d,pool:d=='f'?'ETANIMSO'.split(''):d=='n'?'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''):Object.keys(M),i:0,sc:0,st:0,miss:[]};return nextQ()}
+if(a=='menu')return menu();if(!Q)return;
+if(b.classList.contains('opt'))return ans_(b.dataset.c==Q.c,b.dataset.c);
+if(a=='next')return nextQ();if(a=='rep')return play(Q.c,{hide:true});
+if(Q.done)return;
+if(a=='p'||a=='r'){if(Q.b.length<6){Q.b+=a=='p'?'.':'-';$('#qb').innerHTML=vis(Q.b)}}
+if(a=='del'){Q.b=Q.b.slice(0,-1);$('#qb').innerHTML=vis(Q.b)}
+if(a=='ok')ans_(Q.b==M[Q.c],Q.b)};
+/* inicio */
+grid();hud();go('learn');
+setTimeout(()=>play('HOLA',{silent:true}),700);
+</script></body></html>
