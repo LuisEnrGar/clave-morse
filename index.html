@@ -34,7 +34,7 @@ h2{margin:0 0 6px;font-size:22px}
 .btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;background:var(--blue);color:#fff;cursor:pointer;transition:transform .1s}
 .btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.94)}.btn.s{background:var(--line);color:var(--ink)}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-top:14px}
 .tab{font:inherit;font-weight:800;padding:12px 4px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:all .15s}
 .tab[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff;transform:translateY(-3px)}
 .detail{display:flex;gap:16px;align-items:center;margin:10px 0 16px;flex-wrap:wrap}
@@ -67,6 +67,8 @@ textarea{text-transform:none;min-height:70px}
 .qb{min-height:40px;text-align:center}.qv{text-align:center;padding:12px;font-size:40px;font-weight:800}
 .shake{animation:shake .4s}.pp{animation:pop .3s}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:8px}
+.sw{width:52px;height:52px;border-radius:14px;border:3px solid var(--line);cursor:pointer;transition:transform .12s}.sw:hover{transform:scale(1.12) rotate(-4deg)}.sw.on{border-color:var(--lamp);box-shadow:0 0 0 3px var(--lamp)}
+input[type=color]{width:64px;height:52px;border:0;padding:0;background:none;cursor:pointer;vertical-align:middle}
 .cf{position:fixed;top:35vh;width:8px;height:14px;z-index:20;animation:fall 1.8s ease-in forwards;pointer-events:none}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,160px);padding:12px 18px;border-radius:14px;font-weight:700;color:#fff;transition:transform .25s;max-width:92vw;text-align:center;z-index:30}
 #toast.show{transform:translate(-50%,0)}#toast.ok{background:var(--mint)}#toast.bad{background:var(--pink)}
@@ -85,7 +87,7 @@ textarea{text-transform:none;min-height:70px}
 <div class="row"><label>Velocidad <b id="wv"></b> <input type="range" id="wpm" min="5" max="20"></label>
 <button class="btn s" id="snd">Sonido: sí</button><button class="btn s" id="stp">Detener</button></div></div></div>
 
-<nav class="tabs" role="tablist"><button class="tab" data-t="learn" role="tab">Aprender</button><button class="tab" data-t="send" role="tab">Enviar</button><button class="tab" data-t="read" role="tab">Descifrar</button><button class="tab" data-t="quiz" role="tab">Prueba</button></nav>
+<nav class="tabs" role="tablist"><button class="tab" data-t="learn" role="tab">Aprender</button><button class="tab" data-t="send" role="tab">Enviar</button><button class="tab" data-t="read" role="tab">Descifrar</button><button class="tab" data-t="quiz" role="tab">Prueba</button><button class="tab" data-t="look" role="tab">Apariencia</button></nav>
 
 <section class="p card" id="p-learn"><h2>Toca un símbolo y míralo brillar</h2>
 <p class="mut">Cada toque muestra y reproduce su código. Se pone verde cuando lo aciertas 3 veces en retos y pruebas.</p>
@@ -112,6 +114,7 @@ textarea{text-transform:none;min-height:70px}
 <textarea id="tr" placeholder="HOLA   o   .... --- .-.. .-"></textarea><div class="out" id="to"></div><button class="btn" id="tp">Reproducir</button></section>
 
 <section class="p card" id="p-quiz" hidden><div id="qa"></div></section>
+<section class="p card" id="p-look" hidden><h2>Apariencia</h2><p class="mut">Elige el color de fondo que más te guste. Las tarjetas y las letras se ajustan solas para que se lean bien.</p><div class="row" id="sws"></div><div class="row"><label>Tu propio color <input type="color" id="cp" value="#0b1130"></label><button class="btn s" id="rst">Restablecer</button></div></section>
 </div>
 <div id="toast" role="status"></div>
 
@@ -244,6 +247,19 @@ if(Q.done)return;
 if(a=='p'||a=='r'){if(Q.b.length<6){Q.b+=a=='p'?'.':'-';$('#qb').innerHTML=vis(Q.b)}}
 if(a=='del'){Q.b=Q.b.slice(0,-1);$('#qb').innerHTML=vis(Q.b)}
 if(a=='ok')ans_(Q.b==M[Q.c],Q.b)};
+/* apariencia */
+const PRE=[['Azul noche','#0b1130'],['Negro','#111111'],['Morado','#1d0f3a'],['Verde bosque','#0c2a22'],['Vino','#2a0d17'],['Azul acero','#1f2d3d'],['Cielo','#eaf0ff'],['Crema','#fdf6e3'],['Menta','#e6f7ef'],['Blanco','#ffffff']];
+const hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const mx=(a,b,t)=>'#'+hx(a).map((v,i)=>Math.round(v+(hx(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+function applyBg(bg){const[r,g,b]=hx(bg),dk=(.299*r+.587*g+.114*b)/255<.55,st=document.documentElement.style;
+const v=dk?{ink:'#eef1ff',card:mx(bg,'#ffffff',.08),line:mx(bg,'#ffffff',.18),mut:mx(bg,'#ffffff',.62),blue:'#7b8cff',mint:'#19c895'}:{ink:'#14213d',card:mx(bg,'#ffffff',.7),line:mx(bg,'#000000',.12),mut:'#4a5578',blue:'#3d5afe',mint:'#0e8f70'};
+st.setProperty('--bg',bg);for(const k in v)st.setProperty('--'+k,v[k]);st.colorScheme=dk?'dark':'light';st.background=bg;document.body.style.background=bg;
+$$('.sw').forEach(s=>s.classList.toggle('on',s.dataset.c==bg));$('#cp').value=bg}
+$('#sws').innerHTML=PRE.map(([n,c])=>`<button class="sw" data-c="${c}" title="${n}" aria-label="${n}" style="background:${c}"></button>`).join('');
+$('#sws').onclick=e=>{const b=e.target.closest('.sw');if(!b)return;S.bg=b.dataset.c;save();applyBg(S.bg);say('Fondo: '+b.title)};
+$('#cp').oninput=e=>applyBg(e.target.value);$('#cp').onchange=e=>{S.bg=e.target.value;save();say('Color guardado')};
+$('#rst').onclick=()=>{S.bg='#0b1130';save();applyBg(S.bg);say('Fondo restablecido')};
+applyBg(S.bg||'#0b1130');
 /* inicio */
 grid();hud();go('learn');
 setTimeout(()=>play('HOLA',{silent:true}),700);
